@@ -26,6 +26,11 @@ int main() {
     assert(heap.size() == 3);
     assert(heap.peek() == 45);
 
+    int replaced = heap.replaceMax(25);
+    assert(replaced == 45);
+    assert(heap.size() == 3);
+    assert(heap.peek() == 25);
+
     int rawScores[] = {15, 95, 30, 60, 120, 5};
     heap.buildHeap(rawScores, 6);
     assert(heap.size() == 6);
@@ -45,6 +50,6 @@ int main() {
     }
     assert(threwOnPop);
 
-    std::cout << "Day 3 tests passed!\n";
+    std::cout << "Day 4 tests passed!\n";
     return 0;
 }

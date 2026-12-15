@@ -149,4 +149,15 @@ T extractMax() {
             siftDown(i);
         }
     }
+    
+
+    T replaceMax(const T& newValue) {
+        if (empty()) {
+            throw std::out_of_range("Heap is empty");
+        }
+        T oldMax = items[0];
+        items[0] = newValue;
+        siftDown(0);
+        return oldMax;
+    }
 };
