@@ -21,7 +21,27 @@ private:
             }
         }
     }
+void siftDown(int index) {
+        while (true) {
+            int largest = index;
+            int left = 2 * index + 1;
+            int right = 2 * index + 2;
 
+            if (left < count && items[largest] < items[left]) {
+                largest = left;
+            }
+            if (right < count && items[largest] < items[right]) {
+                largest = right;
+            }
+
+            if (largest != index) {
+                std::swap(items[index], items[largest]);
+                index = largest;
+            } else {
+                break;
+            }
+        }
+    }
     void resize(int newCapacity) {
         if (newCapacity <= 0) {
             newCapacity = 16;
@@ -91,5 +111,15 @@ public:
             throw std::out_of_range("Heap is empty");
         }
         return items[0];
+    }
+    void pop() {
+        if (empty()) {
+            throw std::out_of_range("Heap is empty");
+        }
+        --count;
+        if (count > 0) {
+            items[0] = items[count];
+            siftDown(0);
+        }
     }
 };
