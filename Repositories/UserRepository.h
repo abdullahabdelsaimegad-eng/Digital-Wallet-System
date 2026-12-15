@@ -44,3 +44,69 @@ public:
     User* findById(int userId) {
         return usersById.search(userId);
     }
+
+    User* findByEmail(const std::string& email) {
+        struct Search {
+            const std::string* email;
+            User* found;
+        };
+        Search search{&email, nullptr};
+        usersById.inOrderTraversal(
+            [](int key, User& user, void* raw) {
+                (void)key;
+                Search* s = static_cast<Search*>(raw);
+                if (s->found == nullptr && user.getEmail() == *s->email) {
+                    s->found = &user;
+                }
+            },
+            &search);
+        return search.found;
+    }
+
+    bool isEmailTaken(const std::string& email) const {
+        return hasDuplicateEmail(email);
+    }
+
+    bool updateUser(const User& user) {
+        const int userId = user.getId();
+        if (findById(userId) == nullptr) {
+            return false;
+        }
+        User* emailOwner = findByEmail(user.getEmail());
+        if (emailOwner != nullptr && emailOwner->getId() != userId) {
+            return false;
+        }
+        usersById.remove(userId);
+        usersById.insert(userId, user);
+        return true;
+    }
+
+    bool removeUser(int userId) {
+        if (findById(userId) == nullptr) {
+            return false;
+        }
+        usersById.remove(userId);
+        return true;
+    }
+
+    int size() const {
+        int count = 0;
+        const_cast<AVLTree<int, User>&>(usersById).inOrderTraversal(
+            [](int key, User& user, void* raw) {
+                (void)key;
+                (void)user;
+                ++(*static_cast<int*>(raw));
+            },
+            &count);
+        return count;
+    }
+
+    bool empty() const {
+        return size() == 0;
+    }
+
+    void forEachUser(void (*callback)(int userId, User& user, void* context),
+                     void* context) {
+        usersById.inOrderTraversal(callback, context);
+
+    };
