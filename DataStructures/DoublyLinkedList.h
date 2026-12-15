@@ -1,8 +1,6 @@
 #pragma once
 #include <cstddef>
 
-// Forward declaration so the unit tests can inspect private prev/next links
-// (needed to verify head/tail integrity after every operation).
 template <typename T>
 struct DoublyLinkedListInspector;
 
@@ -24,17 +22,20 @@ private:
     friend struct DoublyLinkedListInspector<T>;
 
 public:
+
+    using Callback = void (*)(const T& item, void* context);
+
     DoublyLinkedList() : head(nullptr), tail(nullptr), nodeCount(0) {}
 
     ~DoublyLinkedList() {
         clear();
     }
 
-    // The list owns raw nodes, so copying would cause double deletion.
+    
     DoublyLinkedList(const DoublyLinkedList&) = delete;
     DoublyLinkedList& operator=(const DoublyLinkedList&) = delete;
 
-    // Deletes every node and returns the list to its empty state.
+    
     void clear() {
         Node* current = head;
         while (current != nullptr) {
@@ -47,7 +48,7 @@ public:
         nodeCount = 0;
     }
 
-    // Adds a copy of the value at the end of the list.
+    
     void append(const T& value) {
         Node* newNode = new Node(value);
         if (tail == nullptr) {
@@ -61,7 +62,7 @@ public:
         ++nodeCount;
     }
 
-    // Returns a pointer to the first item, or nullptr if the list is empty.
+    
     T* getFirst() {
         return head == nullptr ? nullptr : &head->data;
     }
@@ -70,13 +71,50 @@ public:
         return head == nullptr ? nullptr : &head->data;
     }
 
-    // Returns a pointer to the last item, or nullptr if the list is empty.
+    
     T* getLast() {
         return tail == nullptr ? nullptr : &tail->data;
     }
 
     const T* getLast() const {
         return tail == nullptr ? nullptr : &tail->data;
+    }
+
+    
+    bool removeLast() {
+        if (tail == nullptr) {
+            return false;
+        }
+        Node* oldTail = tail;
+        tail = oldTail->prev;
+        if (tail == nullptr) {
+            head = nullptr;
+        } else {
+            tail->next = nullptr;
+        }
+        delete oldTail;
+        --nodeCount;
+        return true;
+    }
+
+    
+    void forEachForward(Callback callback, void* context) const {
+        if (callback == nullptr) {
+            return;
+        }
+        for (const Node* current = head; current != nullptr; current = current->next) {
+            callback(current->data, context);
+        }
+    }
+
+    // Calls callback(item, context) for each item from last to first.
+    void forEachBackward(Callback callback, void* context) const {
+        if (callback == nullptr) {
+            return;
+        }
+        for (const Node* current = tail; current != nullptr; current = current->prev) {
+            callback(current->data, context);
+        }
     }
 
     int size() const {
