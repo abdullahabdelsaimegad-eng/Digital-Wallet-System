@@ -122,4 +122,31 @@ public:
             siftDown(0);
         }
     }
+T extractMax() {
+        if (empty()) {
+            throw std::out_of_range("Heap is empty");
+        }
+        T maxValue = items[0];
+        --count;
+        if (count > 0) {
+            items[0] = items[count];
+            siftDown(0);
+        }
+        return maxValue;
+    }
+    void buildHeap(const T* arr, int n) {
+        if (n < 0) {
+            throw std::invalid_argument("Heap size cannot be negative");
+        }
+        if (n > capacity) {
+            resize(n);
+        }
+        for (int i = 0; i < n; ++i) {
+            items[i] = arr[i];
+        }
+        count = n;
+        for (int i = (count / 2) - 1; i >= 0; --i) {
+            siftDown(i);
+        }
+    }
 };
