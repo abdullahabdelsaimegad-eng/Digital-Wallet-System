@@ -8,8 +8,6 @@
 
 #include <ctime>
 
-#include <stdexcept>
-
 int main() {
 	User user(1, "Rawan", "rawan@gmail.com", "hashed_password",
 			  UserRole::CUSTOMER, true);
