@@ -32,7 +32,7 @@ private:
 
 public:
     bool addUser(const User& user) {
-        if (findById(user.getId()) != nullptr) {
+        if (findById(user.getUserId()) != nullptr) {
             return false;
         }
         if (hasDuplicateEmail(user.getEmail())) {
@@ -68,12 +68,12 @@ public:
     }
 
     bool updateUser(const User& user) {
-        const int userId = user.getId();
+        const int userId = user.getUserId();
         if (findById(userId) == nullptr) {
             return false;
         }
         User* emailOwner = findByEmail(user.getEmail());
-        if (emailOwner != nullptr && emailOwner->getId() != userId) {
+        if (emailOwner != nullptr && emailOwner->getUserId() != userId) {
             return false;
         }
         usersById.remove(userId);
