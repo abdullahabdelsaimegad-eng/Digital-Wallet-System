@@ -319,6 +319,136 @@ void testLongChain() {
     CHECK(Inspector::isConsistent(graph));
 }
 
+void testCycleExampleFromGuide() {
+    std::cout << "testCycleExampleFromGuide\n";
+    WalletGraph graph;
+    graph.addWalletNode(1);
+    graph.addWalletNode(2);
+    graph.addWalletNode(3);
+    graph.addTransferEdge(1, 2);
+    graph.addTransferEdge(2, 3);
+
+    CHECK(graph.wouldCreateCycle(3, 1));
+    CHECK(!graph.wouldCreateCycle(1, 3));
+    CHECK(graph.wouldCreateCycle(2, 1));
+    CHECK(graph.wouldCreateCycle(3, 2));
+    CHECK(!graph.wouldCreateCycle(1, 2));
+    CHECK(!graph.wouldCreateCycle(2, 3));
+}
+
+void testCycleCheckDoesNotChangeGraph() {
+    std::cout << "testCycleCheckDoesNotChangeGraph\n";
+    WalletGraph graph;
+    graph.addWalletNode(1);
+    graph.addWalletNode(2);
+    graph.addWalletNode(3);
+    graph.addTransferEdge(1, 2);
+    graph.addTransferEdge(2, 3);
+
+    CHECK(graph.wouldCreateCycle(3, 1));
+    CHECK(graph.wouldCreateCycle(3, 1));
+    CHECK(Inspector::totalEdges(graph) == 2);
+    CHECK(Inspector::edgeCountFrom(graph, 3) == 0);
+    CHECK(!graph.hasPath(3, 1));
+    CHECK(Inspector::isConsistent(graph));
+}
+
+void testCycleWithMissingWalletsAndSelf() {
+    std::cout << "testCycleWithMissingWalletsAndSelf\n";
+    WalletGraph graph;
+    graph.addWalletNode(1);
+    graph.addWalletNode(2);
+    graph.addTransferEdge(1, 2);
+
+    CHECK(!graph.wouldCreateCycle(1, 99));
+    CHECK(!graph.wouldCreateCycle(99, 1));
+    CHECK(!graph.wouldCreateCycle(98, 99));
+    CHECK(graph.wouldCreateCycle(1, 1));
+    CHECK(!graph.wouldCreateCycle(7, 7));
+}
+
+void testCycleUnrelatedWalletsAndBranches() {
+    std::cout << "testCycleUnrelatedWalletsAndBranches\n";
+    WalletGraph graph;
+    for (int id = 1; id <= 6; ++id) graph.addWalletNode(id);
+    graph.addTransferEdge(1, 2);
+    graph.addTransferEdge(1, 3);
+    graph.addTransferEdge(3, 4);
+    graph.addTransferEdge(5, 6);
+
+    CHECK(graph.wouldCreateCycle(4, 1));
+    CHECK(graph.wouldCreateCycle(4, 3));
+    CHECK(!graph.wouldCreateCycle(2, 3));
+    CHECK(!graph.wouldCreateCycle(4, 5));
+    CHECK(graph.wouldCreateCycle(6, 5));
+    CHECK(!graph.wouldCreateCycle(5, 6));
+    CHECK(!graph.wouldCreateCycle(2, 6));
+}
+
+void testCycleOnEmptyAndAfterClear() {
+    std::cout << "testCycleOnEmptyAndAfterClear\n";
+    WalletGraph graph;
+    CHECK(!graph.wouldCreateCycle(1, 2));
+
+    graph.addWalletNode(1);
+    graph.addWalletNode(2);
+    graph.addTransferEdge(1, 2);
+    CHECK(graph.wouldCreateCycle(2, 1));
+    graph.clear();
+    CHECK(!graph.wouldCreateCycle(2, 1));
+}
+
+bool simulateTransfer(WalletGraph& graph, int sourceWalletId, int destinationWalletId,
+                      bool approvedAndCompleted, bool& cycleSignal) {
+    cycleSignal = graph.wouldCreateCycle(sourceWalletId, destinationWalletId);
+    if (!approvedAndCompleted) {
+        return false;
+    }
+    return graph.addTransferEdge(sourceWalletId, destinationWalletId);
+}
+
+void testTransferServiceWorkflow() {
+    std::cout << "testTransferServiceWorkflow\n";
+    WalletGraph graph;
+    graph.addWalletNode(10);
+    graph.addWalletNode(20);
+    graph.addWalletNode(30);
+    bool cycleSignal = false;
+
+    CHECK(simulateTransfer(graph, 10, 20, true, cycleSignal));
+    CHECK(!cycleSignal);
+    CHECK(graph.hasPath(10, 20));
+
+    CHECK(!simulateTransfer(graph, 20, 30, false, cycleSignal));
+    CHECK(!cycleSignal);
+    CHECK(!graph.hasPath(20, 30));
+    CHECK(Inspector::totalEdges(graph) == 1);
+
+    CHECK(simulateTransfer(graph, 20, 30, true, cycleSignal));
+    CHECK(!cycleSignal);
+    CHECK(graph.hasPath(10, 30));
+
+    CHECK(!simulateTransfer(graph, 30, 10, false, cycleSignal));
+    CHECK(cycleSignal);
+    CHECK(Inspector::totalEdges(graph) == 2);
+    CHECK(!graph.hasPath(30, 10));
+
+    CHECK(simulateTransfer(graph, 30, 10, true, cycleSignal));
+    CHECK(cycleSignal);
+    CHECK(graph.hasPath(30, 10));
+    CHECK(Inspector::isConsistent(graph));
+}
+
+void testCycleOnLongChain() {
+    std::cout << "testCycleOnLongChain\n";
+    WalletGraph graph;
+    const int length = 3000;
+    for (int id = 1; id <= length; ++id) graph.addWalletNode(id);
+    for (int id = 1; id < length; ++id) graph.addTransferEdge(id, id + 1);
+    CHECK(graph.wouldCreateCycle(length, 1));
+    CHECK(!graph.wouldCreateCycle(1, length));
+}
+
 int main() {
     testEmptyGraph();
     testAddWalletNode();
@@ -337,6 +467,14 @@ int main() {
     testNonSequentialIds();
     testClear();
     testLongChain();
+
+    testCycleExampleFromGuide();
+    testCycleCheckDoesNotChangeGraph();
+    testCycleWithMissingWalletsAndSelf();
+    testCycleUnrelatedWalletsAndBranches();
+    testCycleOnEmptyAndAfterClear();
+    testTransferServiceWorkflow();
+    testCycleOnLongChain();
 
     std::cout << "\n" << (testsRun - testsFailed) << "/" << testsRun << " checks passed\n";
     return testsFailed == 0 ? 0 : 1;

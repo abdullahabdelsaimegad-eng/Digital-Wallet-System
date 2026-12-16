@@ -352,6 +352,51 @@ void testRemovedNodesAreDeleted() {
     CHECK(Tracked::alive == 0);
 }
 
+struct Transaction {
+    int id;
+    int sourceWalletId;
+    int destinationWalletId;
+    long long amount;
+};
+
+void serializeTransaction(const Transaction& transaction, void* context) {
+    std::string* output = static_cast<std::string*>(context);
+    *output += std::to_string(transaction.id) + ":" +
+               std::to_string(transaction.sourceWalletId) + ">" +
+               std::to_string(transaction.destinationWalletId) + ":" +
+               std::to_string(transaction.amount) + ";";
+}
+
+void testTransactionHistoryThroughCallback() {
+    std::cout << "testTransactionHistoryThroughCallback\n";
+    DoublyLinkedList<Transaction> history;
+
+    std::string empty;
+    history.forEachForward(serializeTransaction, &empty);
+    CHECK(empty.empty());
+
+    history.append(Transaction{1, 10, 20, 5000LL});
+    history.append(Transaction{2, 20, 30, 150LL});
+    history.append(Transaction{3, 30, 10, 9999999999LL});
+
+    std::string forward;
+    history.forEachForward(serializeTransaction, &forward);
+    CHECK(forward == "1:10>20:5000;2:20>30:150;3:30>10:9999999999;");
+
+    std::string backward;
+    history.forEachBackward(serializeTransaction, &backward);
+    CHECK(backward == "3:30>10:9999999999;2:20>30:150;1:10>20:5000;");
+
+    CHECK(history.size() == 3);
+    CHECK(history.getFirst()->id == 1);
+    CHECK(history.getLast()->id == 3);
+
+    history.removeLast();
+    std::string afterRemoval;
+    history.forEachForward(serializeTransaction, &afterRemoval);
+    CHECK(afterRemoval == "1:10>20:5000;2:20>30:150;");
+}
+
 int main() {
     testEmptyList();
     testOneItem();
@@ -369,6 +414,8 @@ int main() {
     testRemoveLastMultipleItems();
     testTraversalAfterRemoval();
     testRemovedNodesAreDeleted();
+
+    testTransactionHistoryThroughCallback();
 
     std::cout << "\n" << (testsRun - testsFailed) << "/" << testsRun << " checks passed\n";
     return testsFailed == 0 ? 0 : 1;

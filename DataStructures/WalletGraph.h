@@ -156,4 +156,9 @@ public:
             visited = next;
         }
         return found;
-    }};
+    }
+
+    bool wouldCreateCycle(int sourceWalletId, int destinationWalletId) const {
+        return hasPath(destinationWalletId, sourceWalletId);
+    }
+};
