@@ -60,7 +60,17 @@ public:
         }
         ++nodeCount;
     }
+void forEachForward(void (*visit)(T&, void*), void* context) {
+    if (visit == nullptr) {
+        return;
+    }
 
+    Node* current = head;
+    while (current != nullptr) {
+        visit(current->data, context);
+        current = current->next;
+    }
+}
     // Returns a pointer to the first item, or nullptr if the list is empty.
     T* getFirst() {
         return head == nullptr ? nullptr : &head->data;

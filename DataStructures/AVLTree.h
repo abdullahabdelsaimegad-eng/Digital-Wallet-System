@@ -16,7 +16,7 @@ struct Node {
     }
 };
 Node* root;
-int nodeCount;
+std::size_t nodeCount;
 int getHeight(Node* node) const {
     if (node == nullptr) {
         return 0;
@@ -171,12 +171,11 @@ void inOrderTraversalRecursive(
 }
 
 public:
-AVLTree() : root(nullptr), nodeCount(0) {
-}
 AVLTree(const AVLTree&) = delete;
 AVLTree(AVLTree&&) = delete;
 AVLTree& operator=(AVLTree&&) = delete;
 AVLTree& operator=(const AVLTree&) = delete;
+
 ~AVLTree() {
     clear();
 }
@@ -230,7 +229,7 @@ int height() const {
     return getHeight(root);
 }
 int size() const {
-    return nodeCount;
+    return static_cast<int>(nodeCount);
 }
 bool empty() const {
     return root == nullptr;
