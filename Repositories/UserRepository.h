@@ -1,6 +1,8 @@
+
 #pragma once
 
 #include <string>
+
 #include "../Models/User.h"
 #include "../DataStructures/AVLTree.h"
 
@@ -9,36 +11,102 @@ private:
     AVLTree<int, User> usersById;
 
     struct EmailMatchContext {
-        std::string targetEmail;
-        bool exists = false;
+        const std::string* targetEmail;
+        bool exists;
     };
 
-    static void inspectUserEmail(int key, User& user, void* rawContext) {
+    struct EmailSearchContext {
+        const std::string* email;
+        User* found;
+    };
+
+    struct TraversalContext {
+        void (*callback)(int, User&, void*);
+        void* context;
+    };
+
+    static void inspectUserEmail(
+        const int& key,
+        User& user,
+        void* rawContext
+    ) {
         (void)key;
-        auto* ctx = static_cast<EmailMatchContext*>(rawContext);
-        if (ctx == nullptr || ctx->exists) {
+
+        auto* context =
+            static_cast<EmailMatchContext*>(rawContext);
+
+        if (context == nullptr || context->exists) {
             return;
         }
-        if (user.getEmail() == ctx->targetEmail) {
-            ctx->exists = true;
+
+        if (user.getEmail() == *context->targetEmail) {
+            context->exists = true;
+        }
+    }
+
+    static void searchUserEmail(
+        const int& key,
+        User& user,
+        void* rawContext
+    ) {
+        (void)key;
+
+        auto* context =
+            static_cast<EmailSearchContext*>(rawContext);
+
+        if (context != nullptr &&
+            context->found == nullptr &&
+            user.getEmail() == *context->email) {
+
+            context->found = &user;
+        }
+    }
+
+    static void forwardUser(
+        const int& userId,
+        User& user,
+        void* rawContext
+    ) {
+        auto* context =
+            static_cast<TraversalContext*>(rawContext);
+
+        if (context != nullptr &&
+            context->callback != nullptr) {
+
+            context->callback(
+                userId,
+                user,
+                context->context
+            );
         }
     }
 
     bool hasDuplicateEmail(const std::string& email) const {
-        EmailMatchContext ctx{email, false};
-        const_cast<AVLTree<int, User>&>(usersById).inOrderTraversal(&UserRepository::inspectUserEmail, &ctx);
-        return ctx.exists;
+        EmailMatchContext context{ &email, false };
+
+        // AVLTree currently exposes only a mutable traversal.
+        const_cast<AVLTree<int, User>&>(usersById)
+            .inOrderTraversal(
+                &UserRepository::inspectUserEmail,
+                &context
+            );
+
+        return context.exists;
     }
 
 public:
     bool addUser(const User& user) {
-        if (findById(user.getUserId()) != nullptr) {
+        const int userId = user.getUserID();
+
+        if (usersById.contains(userId)) {
             return false;
         }
+
         if (hasDuplicateEmail(user.getEmail())) {
             return false;
         }
-        return usersById.insert(user.getId(), user);
+
+        return usersById.insert(userId, user);
     }
 
     User* findById(int userId) {
@@ -46,21 +114,14 @@ public:
     }
 
     User* findByEmail(const std::string& email) {
-        struct Search {
-            const std::string* email;
-            User* found;
-        };
-        Search search{&email, nullptr};
+        EmailSearchContext context{ &email, nullptr };
+
         usersById.inOrderTraversal(
-            [](int key, User& user, void* raw) {
-                (void)key;
-                Search* s = static_cast<Search*>(raw);
-                if (s->found == nullptr && user.getEmail() == *s->email) {
-                    s->found = &user;
-                }
-            },
-            &search);
-        return search.found;
+            &UserRepository::searchUserEmail,
+            &context
+        );
+
+        return context.found;
     }
 
     bool isEmailTaken(const std::string& email) const {
@@ -68,45 +129,60 @@ public:
     }
 
     bool updateUser(const User& user) {
-        const int userId = user.getUserId();
-        if (findById(userId) == nullptr) {
+        const int userId = user.getUserID();
+
+        User* existingUser = findById(userId);
+
+        if (existingUser == nullptr) {
             return false;
         }
+
         User* emailOwner = findByEmail(user.getEmail());
-        if (emailOwner != nullptr && emailOwner->getUserId() != userId) {
+
+        if (emailOwner != nullptr &&
+            emailOwner->getUserID() != userId) {
+
             return false;
         }
-        usersById.remove(userId);
-        usersById.insert(userId, user);
+
+        *existingUser = user;
         return true;
     }
 
     bool removeUser(int userId) {
-        if (findById(userId) == nullptr) {
-            return false;
-        }
-        usersById.remove(userId);
-        return true;
+        return usersById.remove(userId);
     }
 
     int size() const {
-        int count = 0;
-        const_cast<AVLTree<int, User>&>(usersById).inOrderTraversal(
-            [](int key, User& user, void* raw) {
-                (void)key;
-                (void)user;
-                ++(*static_cast<int*>(raw));
-            },
-            &count);
-        return count;
+        return usersById.size();
     }
 
     bool empty() const {
-        return size() == 0;
+        return usersById.empty();
     }
 
-    void forEachUser(void (*callback)(int userId, User& user, void* context),
-                     void* context) {
-        usersById.inOrderTraversal(callback, context);
+    // Required by DataManager before loading saved users.
+    void clear() {
+        usersById.clear();
+    }
 
-    };
+    // Used by AuthenticationService and DataManager.
+    void forEachUser(
+        void (*callback)(int userId, User& user, void* context),
+        void* context
+    ) {
+        if (callback == nullptr) {
+            return;
+        }
+
+        TraversalContext traversal{
+            callback,
+            context
+        };
+
+        usersById.inOrderTraversal(
+            &UserRepository::forwardUser,
+            &traversal
+        );
+    }
+};

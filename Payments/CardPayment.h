@@ -1,25 +1,26 @@
+
 #pragma once
 
+#include <string>
+
 #include "IPaymentMethod.h"
+#include "../Models/Enums.h"
 #include "../Services/TransactionService.h"
 
-class CardPayment : public IPaymentMethod
-{
+class CardPayment : public IPaymentMethod {
 private:
     TransactionService& transactionService;
 
 public:
     explicit CardPayment(TransactionService& service)
-        : transactionService(service)
-    {
+        : transactionService(service) {
     }
 
     PaymentResult pay(
         int sourceWalletId,
         int destinationWalletId,
         long long amount
-    ) override
-    {
+    ) override {
         // Local card payment simulation.
         TransactionStatus status = transactionService.transfer(
             sourceWalletId,
@@ -27,8 +28,7 @@ public:
             amount
         );
 
-        if (status == TransactionStatus::COMPLETED)
-        {
+        if (status == TransactionStatus::COMPLETED) {
             return {
                 true,
                 "Card payment simulation completed successfully.",
@@ -43,8 +43,7 @@ public:
         };
     }
 
-    std::string getMethodName() const override
-    {
+    std::string getMethodName() const override {
         return "Card Payment (Simulation)";
     }
 };

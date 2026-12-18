@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <string>
@@ -5,33 +6,49 @@
 
 class FraudAlert {
 private:
-	int transactionID;
-	int riskScore;
-	AlertLevel level;
-	std::string reason;
+    int transactionID;
+    int riskScore;
+    AlertLevel level;
+    std::string reason;
 
 public:
-	FraudAlert(int transactionID, int riskScore,
-			   AlertLevel level, const std::string& reason)
-		: transactionID(transactionID),
-		  riskScore(riskScore),
-		  level(level),
-		  reason(reason) {
-	}
+    FraudAlert()
+        : transactionID(0),
+          riskScore(0),
+          level(AlertLevel::LOW),
+          reason("") {
+    }
 
-	int getTransactionID() const {
-		return transactionID;
-	}
+    FraudAlert(
+        int transactionID,
+        int riskScore,
+        AlertLevel level,
+        const std::string& reason
+    )
+        : transactionID(transactionID),
+          riskScore(riskScore),
+          level(level),
+          reason(reason) {
+    }
 
-	int getRiskScore() const {
-		return riskScore;
-	}
+    int getTransactionID() const {
+        return transactionID;
+    }
 
-	AlertLevel getLevel() const {
-		return level;
-	}
+    int getRiskScore() const {
+        return riskScore;
+    }
 
-	std::string getReason() const {
-		return reason;
-	}
+    AlertLevel getLevel() const {
+        return level;
+    }
+
+    std::string getReason() const {
+        return reason;
+    }
+
+    // MaxHeap uses operator< to compare priorities.
+    bool operator<(const FraudAlert& other) const {
+        return riskScore < other.riskScore;
+    }
 };
