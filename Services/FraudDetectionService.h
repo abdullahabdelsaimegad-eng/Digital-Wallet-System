@@ -94,7 +94,7 @@ public:
         void*
     );
 
-    // Evaluate a transaction and save an alert when needed.
+
     FraudDecision evaluate(
         const Transaction& transaction,
         int recentTransactionCount,
@@ -151,12 +151,12 @@ public:
         return alerts.size();
     }
 
-    // Required by DataManager.
+
     void clearAlerts() {
         alerts.clear();
     }
 
-    // Restore an alert from JSON.
+
     bool addAlert(const FraudAlert& alert) {
         int score = alert.getRiskScore();
 
@@ -178,7 +178,7 @@ public:
         return true;
     }
 
-    // Export alerts without modifying the original heap.
+
     void forEachAlert(
         AlertCallback callback,
         void* context

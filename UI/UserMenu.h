@@ -40,9 +40,6 @@ private:
 
     bool running;
 
-    // =========================================
-    // Input Helpers
-    // =========================================
 
     int readChoice() {
 
@@ -110,9 +107,6 @@ private:
         return answer == "Y" || answer == "y";
     }
 
-    // =========================================
-    // Current User
-    // =========================================
 
     User* getCurrentUser() const {
 
@@ -128,9 +122,6 @@ private:
             : 0;
     }
 
-    // =========================================
-    // Wallet Ownership
-    // =========================================
 
     bool ownsWallet(int walletId) const {
 
@@ -151,9 +142,7 @@ private:
         return walletService.findWalletById(walletId) != nullptr;
     }
 
-    // =========================================
-    // Save Data
-    // =========================================
+
 
     void saveData() {
 
@@ -165,9 +154,7 @@ private:
         }
     }
 
-    // =========================================
-    // Display Header
-    // =========================================
+
 
     void showHeader(const std::string& title) {
 
@@ -186,9 +173,7 @@ private:
         }
     }
 
-    // =========================================
-    // Main Dashboard
-    // =========================================
+
 
     void showDashboard() {
 
@@ -209,9 +194,7 @@ private:
         ConsoleUI::printFooter();
     }
 
-    // =========================================
-    // Wallet Display
-    // =========================================
+
 
     struct WalletDisplayContext {
 
@@ -281,9 +264,6 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Create Wallet
-    // =========================================
 
     void createWallet() {
 
@@ -338,9 +318,6 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Deposit Money
-    // =========================================
 
     void depositMoney() {
 
@@ -408,9 +385,6 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Withdraw Money
-    // =========================================
 
     void withdrawMoney() {
 
@@ -486,9 +460,6 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Transfer Money
-    // =========================================
 
     void transferMoney() {
 
@@ -608,8 +579,6 @@ private:
             return;
         }
 
-        // REVIEW and HELD results may create fraud alerts,
-        // so the system data must also be saved.
         saveData();
 
         ConsoleUI::clearScreen();
@@ -654,9 +623,6 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Payments Menu
-    // =========================================
 
     void paymentsMenu() {
 
@@ -710,9 +676,6 @@ private:
         }
     }
 
-    // =========================================
-    // Process Payment
-    // =========================================
 
     void processPayment(IPaymentMethod& method) {
 
@@ -848,9 +811,6 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Transaction History
-    // =========================================
 
     struct HistoryContext {
 
@@ -952,9 +912,6 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Account Information
-    // =========================================
 
     void showAccountInformation() {
 
@@ -994,9 +951,7 @@ private:
 
 public:
 
-    // =========================================
-    // Constructor
-    // =========================================
+
 
     UserMenu(
         AuthenticationService& auth,
@@ -1020,9 +975,6 @@ public:
           running(false) {
     }
 
-    // =========================================
-    // Handle Menu Choice
-    // =========================================
 
     void handleChoice(int choice) {
 
@@ -1083,9 +1035,7 @@ public:
         }
     }
 
-    // =========================================
-    // Show User Menu
-    // =========================================
+
 
     void show() {
 

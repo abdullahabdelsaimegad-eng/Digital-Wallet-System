@@ -58,7 +58,7 @@ public:
 
     }
 
-    // Getters
+
 
     int getTransactionID() const {
 
@@ -102,7 +102,7 @@ public:
 
     }
 
-    // Setter
+
 
     void setStatus(TransactionStatus newStatus) {
 

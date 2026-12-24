@@ -41,9 +41,7 @@ private:
     TransactionService& transactionService;
     FraudDetectionService& fraudService;
 
-    // ------------------------------------------------
-    // Enum conversion
-    // ------------------------------------------------
+
 
     static std::string roleToString(UserRole role) {
         switch (role) {
@@ -221,16 +219,14 @@ private:
         throw std::invalid_argument("Unknown AlertLevel");
     }
 
-    // ------------------------------------------------
-    // JSON helper functions
-    // ------------------------------------------------
+
 
     static bool isInteger(const Json& value) {
         return value.is_number_integer() ||
                value.is_number_unsigned();
     }
 
-    // A missing file is an empty collection.
+
     bool readArray(
         const std::string& path,
         Json& output
@@ -276,9 +272,7 @@ private:
         return false;
     }
 
-    // ------------------------------------------------
-    // Data validation
-    // ------------------------------------------------
+
 
     static bool validUser(const Json& item) {
         try {
@@ -427,9 +421,6 @@ private:
         }
     }
 
-    // ------------------------------------------------
-    // Export callbacks
-    // ------------------------------------------------
 
     static void collectUser(
         int userId,
@@ -498,9 +489,7 @@ private:
         });
     }
 
-    // ------------------------------------------------
-    // Save helpers
-    // ------------------------------------------------
+
 
     bool saveUsers() const {
         Json users = Json::array();
@@ -549,9 +538,6 @@ private:
         return storage.writeJson(ALERTS_PATH, alerts);
     }
 
-    // ------------------------------------------------
-    // Load helpers
-    // ------------------------------------------------
 
     bool loadUsers(const Json& users) {
         for (const auto& item : users) {
@@ -636,9 +622,7 @@ private:
 
 public:
 
-    // ------------------------------------------------
-    // Constructor
-    // ------------------------------------------------
+
 
     DataManager(
         JsonFileStorage& storageRef,
@@ -654,28 +638,25 @@ public:
           fraudService(fraudServiceRef) {
     }
 
-    // ------------------------------------------------
-    // Save all application data
-    // ------------------------------------------------
+
 
     bool saveAll() const {
         try {
-            // Save users first.
+
             if (!saveUsers()) {
                 return false;
             }
 
-            // Save wallets.
+
             if (!saveWallets()) {
                 return false;
             }
 
-            // Save transaction history.
             if (!saveTransactions()) {
                 return false;
             }
 
-            // Save pending fraud alerts.
+
             if (!saveAlerts()) {
                 return false;
             }
@@ -687,9 +668,7 @@ public:
         }
     }
 
-    // ------------------------------------------------
-    // Load all application data
-    // ------------------------------------------------
+
 
     bool loadAll() {
         try {
@@ -698,7 +677,7 @@ public:
             Json transactions = Json::array();
             Json alerts = Json::array();
 
-            // Read all JSON files before changing application state.
+
             if (!readArray(USERS_PATH, users) ||
                 !readArray(WALLETS_PATH, wallets) ||
                 !readArray(TRANSACTIONS_PATH, transactions) ||
@@ -707,7 +686,7 @@ public:
                 return false;
             }
 
-            // Validate all records.
+
             for (const auto& item : users) {
                 if (!validUser(item)) {
                     return false;
@@ -732,7 +711,7 @@ public:
                 }
             }
 
-            // Reject duplicate records.
+
             if (hasDuplicateId(users, "userID") ||
                 hasDuplicateId(wallets, "walletID") ||
                 hasDuplicateId(transactions, "transactionID") ||
@@ -741,7 +720,7 @@ public:
                 return false;
             }
 
-            // Every wallet must belong to an existing user.
+
             for (const auto& item : wallets) {
                 int ownerId = item.at("ownerUserID").get<int>();
 
@@ -750,7 +729,7 @@ public:
                 }
             }
 
-            // Every transfer must refer to existing wallets.
+
             for (const auto& item : transactions) {
                 if (item.at("type").get<std::string>() ==
                     "TRANSFER") {
@@ -770,30 +749,30 @@ public:
                 }
             }
 
-            // Clear old data.
+
             userRepository.clear();
             walletService.clear();
             fraudService.clearAlerts();
 
-            // Load users.
+
             if (!loadUsers(users)) {
                 return false;
             }
 
-            // Load wallets.
+
             if (!loadWallets(wallets)) {
                 return false;
             }
 
-            // Clear history and rebuild graph vertices from wallets.
+
             transactionService.resetForLoading();
 
-            // Load transactions and rebuild successful transfer edges.
+
             if (!loadTransactions(transactions)) {
                 return false;
             }
 
-            // Restore pending fraud alerts.
+
             if (!loadAlerts(alerts)) {
                 return false;
             }

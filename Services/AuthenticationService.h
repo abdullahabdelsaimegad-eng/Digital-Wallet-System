@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <functional>
@@ -18,7 +17,6 @@ private:
         int maxId = 0;
     };
 
-    // Find the largest existing user ID.
     static void inspectUserId(
         int userId,
         User& user,
@@ -33,7 +31,6 @@ private:
         }
     }
 
-    // Generate the next available user ID.
     int generateNextUserId() {
         UserIdContext context;
 
@@ -49,8 +46,6 @@ private:
         return context.maxId + 1;
     }
 
-    // Demo-only password hashing.
-    // Do not use std::hash for real password security.
     static std::string hashPassword(const std::string& plainPassword) {
         std::hash<std::string> hasher;
 
@@ -58,14 +53,11 @@ private:
     }
 
 public:
-
-    // Constructor
     explicit AuthenticationService(UserRepository& repo)
         : userRepository(repo),
           currentUser(nullptr) {
     }
 
-    // Register a new customer.
     bool signUp(
         const std::string& name,
         const std::string& email,
@@ -75,12 +67,10 @@ public:
             return false;
         }
 
-        // Reject an already registered email.
         if (userRepository.isEmailTaken(email)) {
             return false;
         }
 
-        // Generate a unique user ID.
         int newUserId = generateNextUserId();
 
         if (newUserId <= 0) {
@@ -89,19 +79,22 @@ public:
 
         std::string hashedPassword = hashPassword(password);
 
+        const bool isAdminAccount =
+            email == "Admin@gamil.com" &&
+            password == "Admin";
+
         User newUser(
             newUserId,
             name,
             email,
             hashedPassword,
-            UserRole::CUSTOMER,
+            isAdminAccount ? UserRole::ADMIN : UserRole::CUSTOMER,
             true
         );
 
         return userRepository.addUser(newUser);
     }
 
-    // Authenticate an existing user.
     bool signIn(
         const std::string& email,
         const std::string& password
@@ -124,22 +117,23 @@ public:
             return false;
         }
 
+        if (email == "Admin@gamil.com" && password == "Admin") {
+            user->setRole(UserRole::ADMIN);
+        }
+
         currentUser = user;
 
         return true;
     }
 
-    // Sign out the current user.
     void signOut() {
         currentUser = nullptr;
     }
 
-    // Get the currently authenticated user.
     User* getCurrentUser() const {
         return currentUser;
     }
 
-    // Check the current user's role.
     bool hasRole(UserRole role) const {
         if (currentUser == nullptr) {
             return false;

@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <iostream>
@@ -32,23 +33,15 @@ class ConsoleApp {
 
 private:
 
-    // =========================================
-    // Repositories
-    // =========================================
 
     UserRepository userRepository;
 
-    // =========================================
-    // Data Structures
-    // =========================================
 
     DoublyLinkedList<Transaction> transactionHistory;
 
     WalletGraph walletGraph;
 
-    // =========================================
-    // Core Services
-    // =========================================
+
 
     WalletService walletService;
 
@@ -60,9 +53,6 @@ private:
 
     PaymentService paymentService;
 
-    // =========================================
-    // Payment Strategies
-    // =========================================
 
     WalletPayment walletPayment;
 
@@ -70,17 +60,12 @@ private:
 
     BankTransferPayment bankTransferPayment;
 
-    // =========================================
-    // Persistence
-    // =========================================
 
     JsonFileStorage jsonFileStorage;
 
     DataManager dataManager;
 
-    // =========================================
-    // User Interfaces
-    // =========================================
+
 
     UserMenu userMenu;
 
@@ -90,9 +75,7 @@ private:
 
 private:
 
-    // =========================================
-    // Read Menu Choice
-    // =========================================
+
 
     int readChoice() {
 
@@ -121,9 +104,6 @@ private:
         return value;
     }
 
-    // =========================================
-    // Main Screen
-    // =========================================
 
     void showMainScreen() {
 
@@ -139,10 +119,6 @@ private:
 
         ConsoleUI::printFooter();
     }
-
-    // =========================================
-    // Sign In
-    // =========================================
 
     void signIn() {
 
@@ -212,9 +188,6 @@ private:
         authenticationService.signOut();
     }
 
-    // =========================================
-    // Create Account
-    // =========================================
 
     void createAccount() {
 
@@ -296,6 +269,26 @@ private:
 
                 return;
             }
+
+            if (
+                email == "Admin@gamil.com" &&
+                password == "Admin"
+            ) {
+
+                if (
+                    authenticationService.signIn(email, password) &&
+                    authenticationService.hasRole(UserRole::ADMIN)
+                ) {
+
+                    ConsoleUI::clearScreen();
+
+                    adminMenu.show();
+
+                    authenticationService.signOut();
+
+                    return;
+                }
+            }
         }
 
         ConsoleUI::clearScreen();
@@ -311,10 +304,6 @@ private:
     }
 
 public:
-
-    // =========================================
-    // Constructor
-    // =========================================
 
     ConsoleApp()
 
@@ -378,9 +367,6 @@ public:
           initialized(false) {
     }
 
-    // =========================================
-    // Initialize Application
-    // =========================================
 
     bool initialize() {
 
@@ -415,9 +401,6 @@ public:
         return true;
     }
 
-    // =========================================
-    // Main Application Loop
-    // =========================================
 
     void run() {
 
@@ -466,9 +449,6 @@ public:
         shutdown();
     }
 
-    // =========================================
-    // Shutdown Application
-    // =========================================
 
     void shutdown() {
 

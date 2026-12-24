@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <string>
@@ -12,7 +11,7 @@
 class JsonFileStorage {
 public:
 
-    // Check whether a regular file exists.
+
     bool fileExists(const std::string& path) const {
         std::error_code error;
 
@@ -24,7 +23,7 @@ public:
         return exists && !error;
     }
 
-    // Read JSON from a file.
+
     bool readJson(
         const std::string& path,
         nlohmann::json& output
@@ -56,7 +55,7 @@ public:
         }
     }
 
-    // Write JSON safely using a temporary file and backup.
+
     bool writeJson(
         const std::string& path,
         const nlohmann::json& data
@@ -70,7 +69,7 @@ public:
         std::error_code error;
 
         try {
-            // Create parent directory if necessary.
+
             if (destination.has_parent_path()) {
                 fs::create_directories(
                     destination.parent_path(),
@@ -82,7 +81,7 @@ public:
                 }
             }
 
-            // Write to a temporary file first.
+
             {
                 std::ofstream output(
                     temporary,
@@ -106,7 +105,7 @@ public:
                 }
             }
 
-            // Check whether the destination already exists.
+
             error.clear();
 
             bool originalExists = fs::exists(
@@ -121,7 +120,7 @@ public:
                 return false;
             }
 
-            // Remove an old backup.
+
             error.clear();
             fs::remove(backup, error);
 
@@ -132,7 +131,7 @@ public:
                 return false;
             }
 
-            // Preserve the original before replacing it.
+
             if (originalExists) {
                 error.clear();
 
@@ -150,7 +149,7 @@ public:
                 }
             }
 
-            // Move the temporary file into its final location.
+
             error.clear();
 
             fs::rename(
@@ -160,7 +159,7 @@ public:
             );
 
             if (error) {
-                // Restore the previous file if replacement fails.
+
                 if (originalExists) {
                     std::error_code restoreError;
 
@@ -177,7 +176,7 @@ public:
                 return false;
             }
 
-            // Delete backup after successful replacement.
+
             if (originalExists) {
                 std::error_code cleanupError;
                 fs::remove(backup, cleanupError);

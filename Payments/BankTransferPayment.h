@@ -21,7 +21,7 @@ public:
         int destinationWalletId,
         long long amount
     ) override {
-        // Local bank transfer simulation.
+
         TransactionStatus status = transactionService.transfer(
             sourceWalletId,
             destinationWalletId,
@@ -31,19 +31,19 @@ public:
         if (status == TransactionStatus::COMPLETED) {
             return {
                 true,
-                "Bank transfer simulation completed successfully.",
+                "Bank transfer  completed successfully.",
                 status
             };
         }
 
         return {
             false,
-            "Bank transfer simulation was not completed.",
+            "Bank transfer failed.",
             status
         };
     }
 
     std::string getMethodName() const override {
-        return "Bank Transfer (Simulation)";
+        return "Bank Transfer ";
     }
 };

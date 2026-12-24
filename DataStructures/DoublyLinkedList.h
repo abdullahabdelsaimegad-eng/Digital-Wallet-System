@@ -38,7 +38,6 @@ public:
         clear();
     }
 
-    // Prevent copying and moving
     DoublyLinkedList(const DoublyLinkedList&) = delete;
     DoublyLinkedList& operator=(const DoublyLinkedList&) = delete;
 
@@ -77,7 +76,7 @@ public:
         ++nodeCount;
     }
 
-    // Traverse forward and allow modification
+    // Traverse forward (mutable)
     void forEachForward(MutableCallback visit, void* context) {
         if (visit == nullptr) {
             return;
@@ -91,7 +90,7 @@ public:
         }
     }
 
-    // Returns a pointer to the first item
+    // Get the first element
     T* getFirst() {
         return head == nullptr ? nullptr : &head->data;
     }
@@ -100,7 +99,7 @@ public:
         return head == nullptr ? nullptr : &head->data;
     }
 
-    // Returns a pointer to the last item
+    // Get the last element
     T* getLast() {
         return tail == nullptr ? nullptr : &tail->data;
     }

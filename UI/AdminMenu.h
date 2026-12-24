@@ -34,9 +34,7 @@ private:
 
     bool running;
 
-    // =========================================
-    // Read Menu Choice
-    // =========================================
+
 
     int readChoice() {
 
@@ -62,9 +60,7 @@ private:
         return value;
     }
 
-    // =========================================
-    // Read Positive Integer
-    // =========================================
+
 
     bool readPositiveInt(
         const std::string& prompt,
@@ -83,9 +79,7 @@ private:
         return true;
     }
 
-    // =========================================
-    // Confirm Action
-    // =========================================
+
 
     bool confirmAction(const std::string& prompt) {
 
@@ -95,9 +89,7 @@ private:
         return answer == "Y" || answer == "y";
     }
 
-    // =========================================
-    // Save Data
-    // =========================================
+
 
     void saveData() {
 
@@ -109,9 +101,7 @@ private:
         }
     }
 
-    // =========================================
-    // Show Header
-    // =========================================
+
 
     void showHeader(const std::string& title) {
 
@@ -134,9 +124,7 @@ private:
         }
     }
 
-    // =========================================
-    // Main Dashboard
-    // =========================================
+
 
     void showDashboard() {
 
@@ -155,9 +143,7 @@ private:
         ConsoleUI::printFooter();
     }
 
-    // =========================================
-    // Customer Accounts
-    // =========================================
+
 
     struct UserDisplayContext {
         int displayedCount = 0;
@@ -218,9 +204,7 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Wallet Management
-    // =========================================
+
 
     struct WalletDisplayContext {
         int displayedCount = 0;
@@ -277,9 +261,6 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Transaction Records
-    // =========================================
 
     struct TransactionDisplayContext {
         int displayedCount = 0;
@@ -354,9 +335,7 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Fraud Alerts
-    // =========================================
+
 
     struct AlertDisplayContext {
         int displayedCount = 0;
@@ -417,9 +396,7 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Risk Monitoring
-    // =========================================
+
 
     struct RiskSummaryContext {
 
@@ -517,9 +494,7 @@ private:
         ConsoleUI::pause();
     }
 
-    // =========================================
-    // Manage Wallet Status
-    // =========================================
+
 
     void manageWalletStatus() {
 
@@ -628,9 +603,7 @@ private:
 
 public:
 
-    // =========================================
-    // Constructor
-    // =========================================
+
 
     AdminMenu(
         AuthenticationService& auth,
@@ -650,9 +623,7 @@ public:
           running(false) {
     }
 
-    // =========================================
-    // Handle Menu Choice
-    // =========================================
+
 
     void handleChoice(int choice) {
 
@@ -703,9 +674,7 @@ public:
         }
     }
 
-    // =========================================
-    // Show Admin Menu
-    // =========================================
+
 
     void show() {
 

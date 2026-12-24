@@ -36,7 +36,7 @@ private:
 
     friend struct WalletGraphInspector;
 
-    // Find a vertex (modifiable version)
+
     Vertex* findVertex(int walletId) {
         for (Vertex* current = firstVertex;
              current != nullptr;
@@ -50,7 +50,6 @@ private:
         return nullptr;
     }
 
-    // Find a vertex (read-only version)
     const Vertex* findVertex(int walletId) const {
         for (const Vertex* current = firstVertex;
              current != nullptr;
@@ -64,7 +63,7 @@ private:
         return nullptr;
     }
 
-    // Check whether a wallet was already visited
+
     static bool wasVisited(
         const VisitedNode* visited,
         int walletId
@@ -81,7 +80,7 @@ private:
         return false;
     }
 
-    // Release the visited linked list
+
     static void clearVisited(VisitedNode*& visited) {
         while (visited != nullptr) {
             VisitedNode* next = visited->next;
@@ -90,7 +89,7 @@ private:
         }
     }
 
-    // Recursive Depth First Search
+
     bool depthFirstSearch(
         const Vertex* current,
         int targetWalletId,
@@ -137,24 +136,23 @@ private:
 
 public:
 
-    // Constructor
+
     WalletGraph()
         : firstVertex(nullptr), vertexCount(0) {
     }
 
-    // Destructor
+
     ~WalletGraph() {
         clear();
     }
 
-    // Prevent copying and moving
     WalletGraph(const WalletGraph&) = delete;
     WalletGraph& operator=(const WalletGraph&) = delete;
 
     WalletGraph(WalletGraph&&) = delete;
     WalletGraph& operator=(WalletGraph&&) = delete;
 
-    // Remove all vertices and edges
+
     void clear() {
         Vertex* currentVertex = firstVertex;
 
@@ -178,7 +176,7 @@ public:
         vertexCount = 0;
     }
 
-    // Add a wallet vertex
+
     bool addWalletNode(int walletId) {
         if (findVertex(walletId) != nullptr) {
             return false;
@@ -204,17 +202,17 @@ public:
         return true;
     }
 
-    // Check whether a wallet exists
+
     bool containsWallet(int walletId) const {
         return findVertex(walletId) != nullptr;
     }
 
-    // Add a directed transfer edge
+
     bool addTransferEdge(
         int sourceWalletId,
         int destinationWalletId
     ) {
-        // Self-transfers are not allowed
+
         if (sourceWalletId == destinationWalletId) {
             return false;
         }
@@ -233,7 +231,7 @@ public:
              edge != nullptr;
              edge = edge->next) {
 
-            // Avoid duplicate edges
+
             if (edge->destinationWalletId == destinationWalletId) {
                 return true;
             }
@@ -253,7 +251,7 @@ public:
         return true;
     }
 
-    // Check whether a path exists using DFS
+
     bool hasPath(
         int startWalletId,
         int targetWalletId
@@ -287,7 +285,6 @@ public:
         return found;
     }
 
-    // Check whether adding an edge would create a cycle
     bool wouldCreateCycle(
         int sourceWalletId,
         int destinationWalletId

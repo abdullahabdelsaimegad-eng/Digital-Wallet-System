@@ -57,8 +57,7 @@ inline bool parsePositiveInt(const std::string& text, int& value) {
     return true;
 }
 
-// Money is stored in minor units (piasters).
-// The UI accepts ordinary EGP input such as 125 or 125.50.
+
 inline bool parseMoney(const std::string& text, long long& minorUnits) {
     if (text.empty()) return false;
 
@@ -369,4 +368,4 @@ inline void printActionResult(
               << '\n';
 }
 
-} // namespace ConsoleUI
+}

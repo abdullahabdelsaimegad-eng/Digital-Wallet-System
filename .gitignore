@@ -1,4 +1,14 @@
 .vscode/
 .vs/
 out/
+build/
+
+# Compiled files
 *.exe
+*.pdb
+*.ilk
+*.obj
+*.log
+
+# Temporary files
+compile_errors.txt

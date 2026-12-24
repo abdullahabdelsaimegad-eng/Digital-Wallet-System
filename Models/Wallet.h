@@ -15,8 +15,7 @@ private:
 
 public:
 
-    // Default Constructor
-    // Required for: new Wallet[newCapacity]
+
     Wallet()
         : walletID(0),
           ownerUserID(0),
@@ -24,7 +23,7 @@ public:
           status(WalletStatus::ACTIVE) {
     }
 
-    // Parameterized Constructor
+
     Wallet(
         int id,
         int ownerID,
@@ -43,7 +42,7 @@ public:
         }
     }
 
-    // Getters
+
     int getWalletID() const {
         return walletID;
     }
@@ -68,19 +67,19 @@ public:
         return status;
     }
 
-    // Check wallet status
+
     bool isActive() const {
         return status == WalletStatus::ACTIVE;
     }
 
-    // Check withdrawal possibility
+
     bool canWithdraw(long long amount) const {
         return isActive() &&
                amount > 0 &&
                amount <= balance;
     }
 
-    // Debit money
+
     void debit(long long amount) {
         if (amount <= 0) {
             throw std::invalid_argument(
@@ -103,7 +102,7 @@ public:
         balance -= amount;
     }
 
-    // Credit money
+
     void credit(long long amount) {
         if (amount <= 0) {
             throw std::invalid_argument(
@@ -128,7 +127,7 @@ public:
         balance += amount;
     }
 
-    // Alternative method names
+
     void withdraw(long long amount) {
         debit(amount);
     }
@@ -137,17 +136,17 @@ public:
         credit(amount);
     }
 
-    // Activate wallet
+
     void activate() {
         status = WalletStatus::ACTIVE;
     }
 
-    // Freeze wallet
+
     void freeze() {
         status = WalletStatus::FROZEN;
     }
 
-    // Update wallet status
+
     void setStatus(WalletStatus newStatus) {
         status = newStatus;
     }
